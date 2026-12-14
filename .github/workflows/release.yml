@@ -1,0 +1,49 @@
+# Cada vez que cambia VERSION en la rama principal, compila y publica el release.
+name: release
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  # Pruebas en Windows real (incluye el cifrado del token).
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test ./...
+
+  release:
+    needs: windows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Herramientas
+        run: sudo apt-get update && sudo apt-get install -y nsis binutils-mingw-w64-x86-64
+      - name: Compilar y probar
+        run: sh compilar.sh
+      - name: Publicar release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(tr -d ' \r\n' < VERSION)
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "La versión $VERSION ya está publicada. Sube el número en VERSION para sacar otra."
+            exit 0
+          fi
+          (cd dist && sha256sum *.exe > SHA256.txt)
+          gh release create "v$VERSION" dist/RepoRadar-Instalar.exe dist/RepoRadar.exe dist/SHA256.txt \
+            --target "$GITHUB_SHA" --title "RepoRadar $VERSION" --generate-notes

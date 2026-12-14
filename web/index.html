@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>RepoRadar</title>
+<meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101827" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header hidden id="bar">
+  <div class="brand"><img src="logo.svg" alt="" width="32" height="32"><span translate="no">RepoRadar</span></div>
+  <div class="actions">
+    <span id="who" translate="no"></span>
+    <button id="logout" class="quiet">Cerrar sesión</button>
+    <button id="quit" class="quiet">Salir</button>
+  </div>
+</header>
+
+<main id="login" hidden>
+  <img src="logo.svg" alt="" width="112" height="112">
+  <h1 translate="no">RepoRadar</h1>
+  <p class="lead">Conecta tu GitHub y descubre qué repositorios necesitan atención.</p>
+  <ol>
+    <li>
+      <a class="button secondary" target="_blank" rel="noreferrer" href="https://github.com/settings/personal-access-tokens/new?name=RepoRadar&amp;description=Lectura+para+RepoRadar&amp;contents=read&amp;metadata=read">Crear token en GitHub</a>
+      <p>En <b>Repository access</b> elige <b>All repositories</b> y pulsa <b>Generate token</b>. Solo da permiso de lectura.</p>
+    </li>
+    <li>
+      <form id="tokenForm">
+        <label for="token">Pega aquí el token</label>
+        <div class="row">
+          <input id="token" name="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+          <button>Entrar</button>
+        </div>
+      </form>
+    </li>
+  </ol>
+  <details>
+    <summary>Entrar con código de GitHub (avanzado)</summary>
+    <p>Necesita una OAuth App tuya con «Device Flow» activado. Pega su Client ID. Este método pide permiso completo sobre tus repositorios.</p>
+    <form id="deviceForm" class="row">
+      <input id="clientId" name="clientId" aria-label="Client ID" autocomplete="off" spellcheck="false" placeholder="Ov23li…">
+      <button>Pedir código</button>
+    </form>
+    <p id="device" aria-live="polite" hidden>Escribe <code id="code" translate="no"></code> en <a id="codeUrl" target="_blank" rel="noreferrer">github.com/login/device</a></p>
+  </details>
+  <p class="error" id="loginError" role="alert"></p>
+</main>
+
+<main id="panel" hidden>
+  <section class="left" aria-label="Radar de repositorios">
+    <svg id="radar" viewBox="-160 -160 320 320">
+      <circle class="ring" r="150"/><circle class="ring" r="112"/><circle class="ring" r="72"/><circle class="ring" r="32"/>
+      <path class="ring" d="M-150 0H150M0-150V150"/>
+      <g id="sweep"><path d="M0 0V-150A150 150 0 0 1 106 -106Z"/><line x2="106" y2="-106"/></g>
+      <text x="4" y="-75">6 meses</text><text x="4" y="-115">1 año</text>
+      <g id="blips"></g>
+    </svg>
+    <p class="hint">Cuanto más lejos del centro, más tiempo sin cambios.</p>
+    <button id="scan" class="wide">Analizar repositorios</button>
+    <div class="options">
+      <label><input type="checkbox" id="forks"> Incluir forks</label>
+      <label><input type="checkbox" id="orgs"> Incluir de equipos</label>
+    </div>
+    <p id="status" aria-live="polite"></p>
+    <ul id="repos"></ul>
+  </section>
+
+  <section class="right" aria-label="Resultados">
+    <div class="toolbar">
+      <nav id="tabs" aria-label="Tipo de resultado"></nav>
+      <div class="actions">
+        <button id="copy">Copiar lista</button>
+        <button id="save" class="secondary">Guardar .md</button>
+      </div>
+    </div>
+    <p id="scope"></p>
+    <p class="error" id="error" role="alert"></p>
+    <ul id="findings"></ul>
+    <div id="empty"></div>
+    <details id="notes" hidden><summary>Lo que no se pudo analizar</summary><ul></ul></details>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="bye" hidden><p>RepoRadar se ha cerrado. Ya puedes cerrar esta pestaña.</p></div>
+</body>
+</html>

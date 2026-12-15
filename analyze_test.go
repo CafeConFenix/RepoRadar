@@ -50,6 +50,18 @@ func TestDuplicatesAcrossReposMergedIntoOneFinding(t *testing.T) {
 	}
 }
 
+func TestDuplicatesWithinSameFile(t *testing.T) {
+	d := newDupIndex()
+	code := block("total", 20)
+	got := d.Add("uno", "a.go", "package a\\n"+code+"\\n// segunda copia\\n"+code)
+	if len(got) != 1 || !has(got, KindDuplicate, "a.go") {
+		t.Fatalf("want one duplicate finding in the same file, got %+v", got)
+	}
+	if !strings.Contains(got[0].Detail, "a.go") {
+		t.Fatalf("finding should point to its origin, got %+v", got[0])
+	}
+}
+
 func TestShortRepetitionIsIgnored(t *testing.T) {
 	d := newDupIndex()
 	d.Add("uno", "a.go", block("v", 5))

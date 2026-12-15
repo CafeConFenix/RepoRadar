@@ -53,7 +53,7 @@ func TestDuplicatesAcrossReposMergedIntoOneFinding(t *testing.T) {
 func TestDuplicatesWithinSameFile(t *testing.T) {
 	d := newDupIndex()
 	code := block("total", 20)
-	got := d.Add("uno", "a.go", "package a\\n"+code+"\\n// segunda copia\\n"+code)
+	got := d.Add("uno", "a.go", "package a\n"+code+"\n// segunda copia\n"+code)
 	if len(got) != 1 || !has(got, KindDuplicate, "a.go") {
 		t.Fatalf("want one duplicate finding in the same file, got %+v", got)
 	}

@@ -65,8 +65,9 @@ var codeExt = map[string]bool{".go": true, ".py": true, ".js": true, ".ts": true
 const dupWindow = 10
 
 type location struct {
-	file string
-	line int
+	file  string
+	line  int
+	index int // posición entre las líneas significativas del archivo
 }
 
 type dupIndex struct{ seen map[uint64]location }
@@ -131,9 +132,15 @@ func (d *dupIndex) Add(repo, file, content string) []Finding {
 		key := h.Sum64()
 		prev, ok := d.seen[key]
 		if !ok {
-			d.seen[key] = location{me, lines[i].n}
+			d.seen[key] = location{me, lines[i].n, i}
+			continue
 		}
-		if ok && prev.file != me {
+		// En el mismo archivo, solo cuenta una copia que empieza después
+		// de terminar la ventana original; evita marcar solapamientos.
+		if prev.file == me && i < prev.index+dupWindow {
+			continue
+		}
+		{
 			if start >= 0 && i <= end+1 && prev.file == origin.file {
 				end = i + dupWindow - 1
 				continue
